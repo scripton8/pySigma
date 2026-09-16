@@ -267,35 +267,35 @@ class SigmaString(SigmaType):
             s.s = result
             return s
 
-    def insert_placeholders(self) -> "SigmaString":
-        """
-        Replace %something% placeholders with Placeholder stub objects that can be later handled by the processing
-        pipeline. This implements the expand modifier.
-        """
-        res: list[str | SpecialChars | Placeholder] = []
-        for part in self.s:  # iterate over all parts and...
-            if isinstance(part, str):  # ...search in strings...
-                lastpos = 0
-                for m in re.finditer("(?<!\\\\)%(?P<name>[^%]+)%", part):  # ...for placeholders
-                    s = part[lastpos : m.start()].replace("\\%", "%")
-                    if s != "":
-                        res.append(
-                            s
-                        )  # append everything until placeholder (if not empty) as string part to new string
-                    res.append(
-                        Placeholder(m["name"])
-                    )  # insert placeholder stub at position of placeholder
-                    lastpos = m.end()
-                s = part[lastpos:].replace("\\%", "%")
-                if s != "":
-                    res.append(
-                        s
-                    )  # append everything from end of last placeholder until end of string (if not empty) to result string
-            else:  # special characters are passed to the result
-                res.append(part)
-        self.s = res  # finally replace the string with the result
+     def insert_placeholders(self) -> "SigmaString":
+         """
+         Replace %something% placeholders with Placeholder stub objects that can be later handled by the processing
+         pipeline. This implements the expand modifier.
+         """
+         res: list[str | SpecialChars | Placeholder] = []
+         for part in self.s:  # iterate over all parts and...
+             if isinstance(part, str):  # ...search in strings...
+                 lastpos = 0
+                 for m in re.finditer("%(?P<name>[^%]+)%", part):  # ...for placeholders
+                     s = part[lastpos : m.start()].replace("\\%", "%")
+                     if s != "":
+                         res.append(
+                             s
+                         )  # append everything until placeholder (if not empty) as string part to new string
+                     res.append(
+                         Placeholder(m["name"])
+                     )  # insert placeholder stub at position of placeholder
+                     lastpos = m.end()
+                 s = part[lastpos:].replace("\\%", "%")
+                 if s != "":
+                     res.append(
+                         s
+                     )  # append everything from end of last placeholder until end of string (if not empty) to result string
+             else:  # special characters are passed to the result
+                 res.append(part)
+         self.s = res  # finally replace the string with the result
 
-        return self
+         return self
 
     def replace_with_placeholder(
         self, regex: re.Pattern[str], placeholder_name: str
